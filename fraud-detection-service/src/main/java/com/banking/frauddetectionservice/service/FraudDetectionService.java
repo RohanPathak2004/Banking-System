@@ -37,6 +37,7 @@ public class FraudDetectionService {
 
     private static final String VERIFICATION_REQUIRED_TOPIC = "verification.required";
     private static final String FRAUD_CHECK_CLEAN_RESULT_TOPIC = "fraud.check.clean";
+    private static final String FRAUD_DETECTED_TOPIC = "fraud.detected";
 
     public void checkTransaction(Map<String, Object> payload) {
         String transactionId = (String)payload.get("transactionId");
@@ -59,6 +60,9 @@ public class FraudDetectionService {
             verificationEvent.put("accountNumber",accountNumber);
             verificationEvent.put("amount",amount);
             verificationEvent.put("reason",result.getReason());
+            Map<String,Object> accountBlockingEvent = new HashMap<>();
+            accountBlockingEvent.put("accountNumber",accountNumber);
+            kafkaTemplate.send(FRAUD_DETECTED_TOPIC,accountNumber,accountBlockingEvent);
             kafkaTemplate.send(VERIFICATION_REQUIRED_TOPIC,transactionId,verificationEvent);
         }else {
             //Transaction is clean

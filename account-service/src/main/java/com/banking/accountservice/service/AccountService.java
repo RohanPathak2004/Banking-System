@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.security.SecureRandom;
@@ -109,20 +110,15 @@ public class AccountService {
     /*
      * deduct amount by sender account
      * */
+    @Transactional
     public void deductBalance(String accountNumber, BigDecimal amount) {
-        log.info("deducting balance from account: {} of balance: {}", accountNumber, amount);
-        Account account = accountRepository.findByAccountNumber(accountNumber).orElseThrow(() -> new RuntimeException("Account not found"));
-        if(account.getStatus() != AccountStatus.ACTIVE)
-            throw new RuntimeException("Account is not active");
+        log.info("deducting money from account_number: {} amount: {}",accountNumber,amount);
 
-        if (account.getBalance().compareTo(amount) < 0)
-            throw new RuntimeException("Not enough balance for transaction");
+        // locks the row to avoid race-condition
+        int rowsAffected = accountRepository.deduct(accountNumber,amount);
 
-
-        BigDecimal newBalance = (account.getBalance()).subtract(new BigDecimal(String.valueOf(amount)));
-        account.setBalance(newBalance);
-        Account savedAccount = accountRepository.save(account);
-        log.info("Amount of: {} is deducted from account number: {}, new balance: {}",amount,accountNumber,savedAccount.getBalance());
+        if(rowsAffected == 0) throw new RuntimeException("Amount is bigger then the balance in account or account number doesn't exits.");
+        log.info("deducted money from account_number: {} amount: {}",accountNumber,amount);
     }
 
     /*

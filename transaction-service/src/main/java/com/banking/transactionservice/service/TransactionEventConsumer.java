@@ -31,7 +31,7 @@ public class TransactionEventConsumer {
 
     private static final long OTP_EXPIRY_MINUTES = 5;
     private static final SecureRandom RANDOM = new SecureRandom();
-    private static final String TRANSACTION_OTP_GENERATED_OTP = "transaction.otp.generated.otp";
+    private static final String TRANSACTION_OTP_GENERATED = "transaction.otp.generated";
 
     /*
     * Consume verificatin.required
@@ -55,10 +55,11 @@ public class TransactionEventConsumer {
 
             if(transaction.getStatus() != TransactionStatus.PROCESSING) {
                 log.warn("Transaction {} not processing - skipping ", transactionId);
+                return;
             }
 
             String otp = String.format("%06d",RANDOM.nextInt(1_000_000));
-
+            log.info("opt generated");
             //Store otp in redis - expires in 5 min
             String otpKey = "verification:otp"+transactionId;
             redisTemplate.opsForValue().set(otpKey,otp,OTP_EXPIRY_MINUTES, TimeUnit.MINUTES);
@@ -77,7 +78,7 @@ public class TransactionEventConsumer {
             otpEvent.put("otp",otp);
             otpEvent.put("amount",payload.get("amount"));
 
-            kafkaTemplate.send(TRANSACTION_OTP_GENERATED_OTP,transactionId,otpEvent);
+            kafkaTemplate.send(TRANSACTION_OTP_GENERATED,transactionId,otpEvent);
 
 
         } catch (Exception e) {

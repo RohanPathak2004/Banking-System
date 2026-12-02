@@ -3,10 +3,10 @@ spring:
     name: fraud-detection-service
   data:
     redis:
-      host: localhost
+      host: redis
       port: 6379
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: kafka:29092
     consumer:
       group-id: account-service-group
       auto-offset-reset: earliest
@@ -36,7 +36,7 @@ server:
 
 account:
   service:
-    url: http://localhost:8081
+    url: http://account-service:8081
 
 
 

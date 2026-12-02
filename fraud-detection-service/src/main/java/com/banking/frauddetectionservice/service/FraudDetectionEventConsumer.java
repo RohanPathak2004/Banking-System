@@ -23,7 +23,7 @@ public class FraudDetectionEventConsumer {
     *@Param payload
     * */
     @KafkaListener(topics = "transaction.initiated", groupId = "fraud-detection-group")
-    public void consumerTransactionInitiated(
+    public void consumeTransactionInitiated(
             @Payload Map<String, Object> payload
     ) {
         log.info("Received transaction for fraud check: {}", payload.get("transactionId"));

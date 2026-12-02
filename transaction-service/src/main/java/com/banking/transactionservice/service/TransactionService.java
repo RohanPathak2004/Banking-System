@@ -54,10 +54,16 @@ public class TransactionService {
                 request.amount());
 
         //deduct from sender
-        accountServiceClient.deductBalance(
-                request.senderAccountNumber(),
-                request.amount()
-        );
+        try{
+            accountServiceClient.deductBalance(
+                    request.senderAccountNumber(),
+                    request.amount()
+            );
+            log.info("Money deducted from sender: {} of amount: {}",request.senderAccountNumber(),request.amount());
+        } catch (Exception e) {
+            log.warn("{} may be account is blocked",e.getMessage());
+        }
+
 
         Transaction transaction = Transaction.builder()
                 .senderAccountNumber(request.senderAccountNumber())
